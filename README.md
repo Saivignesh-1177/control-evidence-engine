@@ -336,7 +336,8 @@ records the hash of `evidence.json`. Edit either side and `verify` fails.
 
 An active exception turns that record's failure into `risk_accepted`. Expired, incomplete, wildcard,
 longer than 365 days, or pointing at a test that does not exist: rejected, and the reason is printed in
-the run output and the report.
+the run output and the report. The 365 days are counted from the run's as-of date, and also from
+`approved` when that optional field is present, so leaving `approved` out does not lift the cap.
 
 ## Limitations
 
