@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/header.png" width="100%" alt="control-evidence-engine: Turns Azure, Entra ID and AWS config snapshots into tamper-evident audit evidence. 12 NIST 800-53 controls; 8 regressions caught by drift; 38 tests">
+  <img src="docs/header.png" width="100%" alt="control-evidence-engine: Turns Azure, Entra ID and AWS config snapshots into tamper-evident audit evidence. 12 NIST 800-53 controls; 8 regressions caught by drift; 40 tests">
 </p>
 
 **`cee` turns offline Azure, Entra ID and AWS configuration snapshots into a tamper-evident audit evidence pack for 12 NIST SP 800-53 controls, with drift between runs, an exceptions register and an access review.** On the bundled data, 29 days of drift showed 8 controls regressed; a one-word edit to the evidence fails `cee verify`.
@@ -42,7 +42,7 @@ Then open `out/baseline/report.html` in a browser. A committed copy of both pack
 [`sample-output/`](sample-output).
 
 I timed this from a clean clone in a fresh virtualenv (Python 3.13, Windows 11): 14.3 seconds wall
-clock for the clone, both runs, drift, verify and the 38 unit tests.
+clock for the clone, both runs, drift, verify and the unit tests (38 at the time, 40 now).
 
 ## Demo
 
@@ -76,7 +76,7 @@ wall clock including Python start-up, recorded by `tools/render_demo.py` while i
 | `cee verify` on the untouched drifted pack, with snapshots and ledger | `VERIFIED`, 7 checks ok, 0.7 s |
 | `cee verify` after changing one `"status": "fail"` to `"pass"` in `evidence.json` | `TAMPERING OR CORRUPTION DETECTED`, exit 1 |
 | Exceptions register | EXC-001 applied in the baseline, expired by the drifted run; EXC-002 rejected (no justification or approver) |
-| `python -m unittest` | 38 tests, all pass, 1.4 to 2.7 s across my reruns |
+| `python -m unittest` | 40 tests, all pass (38 when I timed it: 1.4 to 2.7 s across my reruns) |
 
 These are results on synthetic data I built (see Limitations). They show the engine behaves as designed;
 they are not a measurement of any real environment.
@@ -371,7 +371,7 @@ the run output and the report. The 365 days are counted from the run's as-of dat
 | [`cee/drift.py`](cee/drift.py), [`cee/render.py`](cee/render.py) | Drift report; HTML and Markdown |
 | [`examples/`](examples) | `baseline`, `drifted`, `exceptions.json` |
 | [`sample-output/`](sample-output) | Committed evidence packs from the demo run |
-| [`tests/`](tests) | 38 unit tests; every check has passing and failing fixtures |
+| [`tests/`](tests) | 40 unit tests; every check has passing and failing fixtures |
 | [`docs/coverage.md`](docs/coverage.md) | Generated coverage and source commands |
 | [`docs/WALKTHROUGH.md`](docs/WALKTHROUGH.md) | How the code is organised, likely interview questions, exercises |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Data flow, status roll-up and integrity diagrams |
