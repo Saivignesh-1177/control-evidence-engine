@@ -13,7 +13,7 @@ Python 3.9 or newer. Nothing to install.
 ```bash
 git clone https://github.com/Saivignesh-1177/control-evidence-engine.git
 cd control-evidence-engine
-python -m unittest -v           # 38 tests, about 2 seconds
+python -m unittest -v           # 40 tests, about 2 seconds
 python -m cee coverage --check  # docs/coverage.md matches the catalog
 ```
 
