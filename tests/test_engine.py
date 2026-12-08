@@ -105,6 +105,27 @@ class Exceptions(unittest.TestCase):
             with self.subTest(label):
                 self.assertEqual(assess([e], now)[0].status, "invalid")
 
+    def test_cap_holds_without_an_approved_date(self):
+        now = datetime(2026, 11, 2, tzinfo=timezone.utc)
+        no_approved = self.entry(expires="2036-11-01")
+        del no_approved["approved"]
+        cases = {"approved absent": no_approved,
+                 "approved empty": self.entry(approved="", expires="2036-11-01"),
+                 "approved not a date": self.entry(approved="last week", expires="2036-11-01"),
+                 "approved in the future": self.entry(approved="2036-01-01", expires="2036-11-01")}
+        for label, e in cases.items():
+            with self.subTest(label):
+                self.assertEqual(assess([e], now)[0].status, "invalid")
+
+    def test_short_exception_without_approved_date_still_applies(self):
+        now = datetime(2026, 11, 2, tzinfo=timezone.utc)
+        e = self.entry()
+        del e["approved"]
+        self.assertEqual(assess([e], now)[0].status, "active")
+        year = self.entry(expires="2027-11-02")
+        del year["approved"]
+        self.assertEqual(assess([year], now)[0].status, "active")
+
     def test_exception_for_unknown_test_rejected(self):
         env = load_environment(EX / "baseline")
         r = evaluate(env, load_catalog(), [self.entry(test="AC-6.typo")])

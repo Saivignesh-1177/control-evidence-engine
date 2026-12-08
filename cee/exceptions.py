@@ -2,7 +2,8 @@
 
 An exception covers one failing resource in one test. It must name an owner,
 a justification, an approver and an expiry date. Anything incomplete is
-rejected, and an expired exception stops applying, so the finding comes back
+rejected, as is an expiry more than 365 days after the run date or after the
+optional `approved` date. An expired exception stops applying, so the finding comes back
 as a failure on the next run without anyone having to remember it.
 """
 from __future__ import annotations
@@ -53,7 +54,16 @@ def assess(entries: List[Dict[str, Any]], as_of: datetime) -> List[ExceptionEntr
         if expires is None:
             out.append(ExceptionEntry(e, "invalid", "expires must be YYYY-MM-DD"))
             continue
-        approved = _date(e.get("approved", ""))
+        # The cap is measured from the run date, so it holds when `approved` is
+        # missing. A given `approved` date tightens it and must be a real date.
+        approved_raw = str(e.get("approved", "")).strip()
+        approved = _date(approved_raw) if approved_raw else None
+        if approved_raw and approved is None:
+            out.append(ExceptionEntry(e, "invalid", "approved must be YYYY-MM-DD"))
+            continue
+        if (expires - today).days > MAX_DAYS:
+            out.append(ExceptionEntry(e, "invalid", f"expires more than {MAX_DAYS} days after the run date"))
+            continue
         if approved and (expires - approved).days > MAX_DAYS:
             out.append(ExceptionEntry(e, "invalid", f"longer than {MAX_DAYS} days"))
             continue
