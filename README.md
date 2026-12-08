@@ -1,12 +1,10 @@
-# Control Evidence Engine (`cee`)
+<p align="center">
+  <img src="docs/header.png" width="100%" alt="control-evidence-engine: Turns Azure, Entra ID and AWS config snapshots into tamper-evident audit evidence. 12 NIST 800-53 controls; 8 regressions caught by drift; 38 tests">
+</p>
 
-Turn offline Azure, Entra ID and AWS configuration snapshots into a tamper-evident audit evidence pack for
-12 NIST SP 800-53 controls, with drift between runs, an exceptions register and an access review.
+**`cee` turns offline Azure, Entra ID and AWS configuration snapshots into a tamper-evident audit evidence pack for 12 NIST SP 800-53 controls, with drift between runs, an exceptions register and an access review.** On the bundled data, 29 days of drift showed 8 controls regressed; a one-word edit to the evidence fails `cee verify`.
 
-[![ci](https://github.com/Saivignesh-1177/control-evidence-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/Saivignesh-1177/control-evidence-engine/actions/workflows/ci.yml)
-[![release](https://img.shields.io/github/v/release/Saivignesh-1177/control-evidence-engine)](https://github.com/Saivignesh-1177/control-evidence-engine/releases)
-[![license](https://img.shields.io/github/license/Saivignesh-1177/control-evidence-engine)](LICENSE)
-![python](https://img.shields.io/badge/python-3.9%2B%2C%20stdlib%20only-3776ab)
+[![CI](https://github.com/Saivignesh-1177/control-evidence-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/Saivignesh-1177/control-evidence-engine/actions/workflows/ci.yml) [![release](https://img.shields.io/github/v/release/Saivignesh-1177/control-evidence-engine)](https://github.com/Saivignesh-1177/control-evidence-engine/releases) [![license](https://img.shields.io/github/license/Saivignesh-1177/control-evidence-engine)](LICENSE)
 
 ![Control coverage heatmap: 12 NIST 800-53 controls, one square per test, for a baseline run and a run 29 days later](docs/demo/coverage-heatmap.svg)
 
@@ -121,6 +119,7 @@ Nothing above is a benchmark. I have not compared results or speed against these
 ## Architecture
 
 ```mermaid
+%%{init: {'theme':'neutral'}}%%
 flowchart LR
   snap["snapshot folder<br/>15 JSON/CSV files"] -->|SHA-256 per file| eng["engine.evaluate()<br/>clock = collected_at"]
   cat["catalog.json<br/>12 controls, 28 tests"] --> eng
@@ -307,6 +306,7 @@ out/baseline/
 ```
 
 ```mermaid
+%%{init: {'theme':'neutral'}}%%
 flowchart TB
   subgraph pack["evidence pack (one folder per run)"]
     ej["evidence.json<br/>per control: status, tests, evidence records,<br/>crosswalk; snapshot SHA-256s; run_log_head"]
