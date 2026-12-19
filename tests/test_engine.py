@@ -20,6 +20,7 @@ from cee.exceptions import assess
 from cee.pack import verify_pack, write_pack
 from cee.render import to_html
 from cee.snapshots import SOURCES, load_environment
+from cee.util import same_person
 
 ROOT = Path(__file__).resolve().parents[1]
 EX = ROOT / "examples"
@@ -279,6 +280,21 @@ class AccessReview(unittest.TestCase):
         ok, problems = check_completed(to_csv(rows))
         self.assertFalse(ok)
         self.assertIn("their own access", problems[0])
+
+
+class SamePerson(unittest.TestCase):
+    def test_different_people_sharing_a_first_word_differ(self):
+        for a, b in [("IT Ops", "IT Security"), ("Priya Raman", "Priya Shah"), ("a@x.example", "a@y.example"), ("", "")]:
+            with self.subTest(a=a, b=b):
+                self.assertFalse(same_person(a, b))
+                self.assertFalse(same_person(b, a))
+
+    def test_one_person_written_two_ways_matches(self):
+        for a, b in [("Priya Raman", "priya.raman@contoso.example"), ("Bob@Contoso.example (lead)", "bob@contoso.example"),
+                     ("priya_raman", "Priya-Raman"), ("Priya Raman (IT Ops)", "priya raman")]:
+            with self.subTest(a=a, b=b):
+                self.assertTrue(same_person(a, b))
+                self.assertTrue(same_person(b, a))
 
 
 class CatalogAndDocs(unittest.TestCase):
