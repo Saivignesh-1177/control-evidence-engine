@@ -100,7 +100,8 @@ class Exceptions(unittest.TestCase):
         now = datetime(2026, 11, 2, tzinfo=timezone.utc)
         cases = {"no justification": self.entry(justification=" "), "no owner": self.entry(owner=""),
                  "wildcard": self.entry(resource="*"), "bad date": self.entry(expires="30/11/2026"),
-                 "too long": self.entry(approved="2026-01-01", expires="2027-06-01")}
+                 "too long": self.entry(approved="2026-01-01", expires="2027-06-01"),
+                 "self-approved": self.entry(owner="Bob@Contoso.example (lead)", approved_by="bob@contoso.example")}
         for label, e in cases.items():
             with self.subTest(label):
                 self.assertEqual(assess([e], now)[0].status, "invalid")
@@ -260,7 +261,7 @@ class AccessReview(unittest.TestCase):
         rows = build_rows(load_environment(EX / "drifted"))
         self.assertFalse(check_completed(to_csv(rows))[0], "a blank worksheet is not a completed review")
         for r in rows:
-            r.update(decision="keep", owner=r["owner"] or "it-ops@contoso.example", reviewer="priya.raman",
+            r.update(decision="keep", owner=r["owner"] or "it-ops@contoso.example", reviewer="audit.lead",
                      review_date="2026-12-03", justification="still required" if r["flags"] else "")
         self.assertTrue(check_completed(to_csv(rows))[0], check_completed(to_csv(rows))[1])
         flagged = next(r for r in rows if r["flags"])
@@ -268,6 +269,16 @@ class AccessReview(unittest.TestCase):
         ok, problems = check_completed(to_csv(rows))
         self.assertFalse(ok)
         self.assertIn("without justification", problems[0])
+
+    def test_review_check_refuses_self_review(self):
+        rows = build_rows(load_environment(EX / "drifted"))
+        for r in rows:
+            r.update(decision="keep", owner=r["owner"] or "it-ops@contoso.example", reviewer="audit.lead",
+                     review_date="2026-12-03", justification="still required")
+        rows[0]["reviewer"] = rows[0]["account"].upper()
+        ok, problems = check_completed(to_csv(rows))
+        self.assertFalse(ok)
+        self.assertIn("their own access", problems[0])
 
 
 class CatalogAndDocs(unittest.TestCase):

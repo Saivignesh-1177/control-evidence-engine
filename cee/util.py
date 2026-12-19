@@ -60,3 +60,11 @@ def sha256_file(path) -> str:
 def canonical(obj: Any) -> bytes:
     """Deterministic JSON bytes: the thing we hash."""
     return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+
+
+def same_person(a: Any, b: Any) -> bool:
+    """True when two free-text identities name the same account: first word, case-insensitive, local part of an email."""
+    def who(v: Any) -> str:
+        w = (str(v or "").split() or [""])[0].casefold()
+        return w.split("@")[0]
+    return bool(who(a)) and who(a) == who(b)
