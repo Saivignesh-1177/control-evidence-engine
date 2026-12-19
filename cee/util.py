@@ -60,3 +60,22 @@ def sha256_file(path) -> str:
 def canonical(obj: Any) -> bytes:
     """Deterministic JSON bytes: the thing we hash."""
     return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+
+
+def same_person(a: Any, b: Any) -> bool:
+    """True when two free-text identities name the same account.
+
+    Drops anything in parentheses, uses the whole email address if there is one, otherwise the whole
+    name, case-insensitive, with '.', '_', '-' and spaces treated as equal. A bare name also matches
+    an email whose local part is that name, so "Priya Raman" matches priya.raman@contoso.example.
+    """
+    def who(v: Any) -> str:
+        text = re.sub(r"\([^)]*\)", " ", str(v or "")).casefold()
+        email = re.search(r"[^\s<>,;]+@[^\s<>,;]+", text)
+        return " ".join(re.split(r"[\s._-]+", email.group(0) if email else text)).strip()
+    x, y = who(a), who(b)
+    if not x or not y:
+        return False
+    if ("@" in x) != ("@" in y):  # one name, one email: compare the name with the email's local part
+        x, y = (x.split("@")[0].strip(), y) if "@" in x else (x, y.split("@")[0].strip())
+    return x == y

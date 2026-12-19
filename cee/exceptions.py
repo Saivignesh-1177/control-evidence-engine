@@ -1,7 +1,7 @@
 """Risk-accepted exceptions register.
 
 An exception covers one failing resource in one test. It must name an owner,
-a justification, an approver and an expiry date. Anything incomplete is
+a justification, an approver who is not the owner, and an expiry date. Anything incomplete is
 rejected, as is an expiry more than 365 days after the run date or after the
 optional `approved` date. An expired exception stops applying, so the finding comes back
 as a failure on the next run without anyone having to remember it.
@@ -13,6 +13,8 @@ from dataclasses import dataclass
 from datetime import date, datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
+
+from .util import same_person
 
 REQUIRED = ("id", "control", "test", "resource", "owner", "justification", "approved_by", "expires")
 MAX_DAYS = 365
@@ -46,6 +48,9 @@ def assess(entries: List[Dict[str, Any]], as_of: datetime) -> List[ExceptionEntr
         missing = [k for k in REQUIRED if not str(e.get(k, "")).strip()]
         if missing:
             out.append(ExceptionEntry(e, "invalid", f"missing {', '.join(missing)}"))
+            continue
+        if same_person(e["owner"], e["approved_by"]):
+            out.append(ExceptionEntry(e, "invalid", "owner cannot approve their own exception"))
             continue
         if e["resource"].strip() == "*":
             out.append(ExceptionEntry(e, "invalid", "wildcard resource not allowed; name the resource"))

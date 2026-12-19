@@ -14,7 +14,7 @@ from typing import Dict, List, Tuple
 
 from .checks import PRIVILEGED_AZURE_ROLES, _last_activity, _value
 from .snapshots import Environment
-from .util import days_between, iso, parse_time
+from .util import days_between, iso, parse_time, same_person
 
 COLUMNS = ["account", "platform", "account_type", "privileged", "privilege_source", "last_activity",
            "days_inactive", "flags", "suggested_action", "owner", "decision", "justification",
@@ -139,6 +139,8 @@ def check_completed(text: str) -> Tuple[bool, List[str]]:
             problems.append(f"{who}: flagged account kept without justification")
         if not r["reviewer"].strip() or not parse_time_safe(r["review_date"]):
             problems.append(f"{who}: reviewer and review_date (YYYY-MM-DD) required")
+        if same_person(r["reviewer"], r["account"]):
+            problems.append(f"{who}: reviewer cannot sign off their own access")
     return not problems, problems
 
 
